@@ -14,6 +14,6 @@ namespace ToDoApp.Models {
         [StringLength(200)]
         public string Description { get; set; } = string.Empty;
 
-        public bool IsCompleted { get; set; }
+        public ToDoStatus Status { get; set; } = ToDoStatus.Pending;
     }
 }

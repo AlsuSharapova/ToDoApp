@@ -31,9 +31,13 @@
                             Edit
                         </a>
 
-                        <button class="btn btn-danger btn-sm">
-                            Delete
-                        </button>
+                        <form asp-action="Delete" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@todo.Id" />
+
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                Delete
+                            </button>
+                        </form>
                     </td>
                 </tr>
             }

@@ -61,5 +61,14 @@ namespace ToDoApp.Controllers {
             return RedirectToAction(nameof(Index));
         }
 
+        public async Task<IActionResult> Delete(int id) {
+            var todo = await _context.ToDos.FirstOrDefaultAsync(x => x.Id == id);
+            if (todo == null) {
+                return NotFound();
+            }
+            _context.ToDos.Remove(todo);
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

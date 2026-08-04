@@ -35,7 +35,6 @@ namespace ToDoApp.Controllers {
 
             _context.ToDos.Add(todo);
             await _context.SaveChangesAsync();
-
             return RedirectToAction(nameof(Index));
         }
 

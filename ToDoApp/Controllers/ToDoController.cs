@@ -68,5 +68,19 @@ namespace ToDoApp.Controllers {
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteCompleted() {
+
+            var completedTasks = await _context.ToDos
+                .Where(x => x.Status == ToDoStatus.Completed)
+                .ToListAsync();
+
+            _context.ToDos.RemoveRange(completedTasks);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+
+        }
     }
 }

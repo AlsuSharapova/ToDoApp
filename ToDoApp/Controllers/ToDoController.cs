@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ToDoApp.Data;
 using ToDoApp.Models;
+using ToDoApp.ViewModels;
 
 namespace ToDoApp.Controllers {
     public class ToDoController : Controller {
@@ -16,8 +17,15 @@ namespace ToDoApp.Controllers {
         public async Task<IActionResult> Index() {
 
             var todos = await _context.ToDos.ToListAsync();
+            ToDoIndexViewModel viewModel = new ToDoIndexViewModel() {
+                ToDos = todos,
+                TotalCount = todos.Count,
+                PendingCount = todos.Count(x => x.Status == ToDoStatus.Pending),
+                InProgressCount = todos.Count(x => x.Status == ToDoStatus.InProgress),
+                CompletedCount = todos.Count(x => x.Status == ToDoStatus.Completed)
+            };
 
-            return View(todos);
+            return View(viewModel);
         }
 
         [HttpGet]

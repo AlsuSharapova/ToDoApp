@@ -1,0 +1,16 @@
+﻿using ToDoApp.Models;
+
+namespace ToDoApp.ViewModels {
+    public class ToDoIndexViewModel {
+        public List<ToDo> ToDos { get; set; } = new();
+
+        public int TotalCount { get; set; }
+
+        public int PendingCount { get; set; }
+
+        public int InProgressCount { get; set; }
+
+        public int CompletedCount { get; set; }
+
+    }
+}

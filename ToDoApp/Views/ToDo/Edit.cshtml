@@ -1,11 +1,11 @@
 ﻿@model ToDoApp.Models.ToDo
 
 @{
-    ViewData["Title"] = "Edit Task";
+    ViewData["Title"] = Model.Id == 0 ? "Create Task" : "Edit Task";
 }
 
 <h2 class="text-center mb-4">
-    Edit Task
+    @(Model.Id == 0 ? "Create Task" : "Edit Task")
 </h2>
 
 <div class="row justify-content-center">

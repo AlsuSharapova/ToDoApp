@@ -20,27 +20,11 @@ namespace ToDoApp.Controllers {
             return View(todos);
         }
 
-
-        [HttpGet]
-        public IActionResult Create() {
-            return View();
-        }
-
-
-        [HttpPost]
-        public async Task<IActionResult> Create(ToDo todo) {
-            if (!ModelState.IsValid) {
-                return View(todo);
-            }
-
-            _context.ToDos.Add(todo);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
-        }
-
         [HttpGet]
         public async Task<IActionResult> Edit(int id) {
-            var todo = await _context.ToDos.FirstOrDefaultAsync(x => x.Id == id);
+            ToDo? todo = id == default
+                ? new ToDo()
+                : await _context.ToDos.FirstOrDefaultAsync(x => x.Id == id);
 
             if (todo == null) {
                 return NotFound();
@@ -51,12 +35,19 @@ namespace ToDoApp.Controllers {
 
         [HttpPost]
         public async Task<IActionResult> Edit(ToDo todo) {
-
-            if(!ModelState.IsValid) {
+            if (!ModelState.IsValid) {
                 return View(todo);
             }
-            _context.ToDos.Update(todo);
+
+            if (todo.Id == 0) {
+                _context.ToDos.Add(todo);
+            }
+            else {
+                _context.ToDos.Update(todo);
+            }
+
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
 

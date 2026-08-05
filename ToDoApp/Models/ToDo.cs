@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ToDoApp.Models.Enums;
 
 namespace ToDoApp.Models {
     public class ToDo {
@@ -15,5 +16,10 @@ namespace ToDoApp.Models {
         public string Description { get; set; } = string.Empty;
 
         public ToDoStatus Status { get; set; } = ToDoStatus.Pending;
+
+        public ToDoPriority Priority { get; set; } = ToDoPriority.Medium;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public DateTime? Deadline { get; set; } 
     }
 }

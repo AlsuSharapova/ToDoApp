@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using ToDoApp.Data;
 using ToDoApp.Models;
+using ToDoApp.Models.Enums;
 using ToDoApp.ViewModels;
 
 namespace ToDoApp.Controllers {

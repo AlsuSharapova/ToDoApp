@@ -1,4 +1,5 @@
 ﻿using ToDoApp.Models;
+using ToDoApp.Models.Enums;
 
 namespace ToDoApp.ViewModels {
     public class ToDoIndexViewModel {

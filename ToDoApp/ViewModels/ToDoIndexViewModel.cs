@@ -12,5 +12,9 @@ namespace ToDoApp.ViewModels {
 
         public int CompletedCount { get; set; }
 
+        public string? Search { get; set; }
+
+        public ToDoStatus? SelectedStatus { get; set; }
+
     }
 }

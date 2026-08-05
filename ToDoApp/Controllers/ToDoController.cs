@@ -14,18 +14,33 @@ namespace ToDoApp.Controllers {
             _context = context;
         }
 
-        public async Task<IActionResult> Index(ToDoStatus? status) {
+        [HttpGet]
+        public async Task<IActionResult> Index(ToDoStatus? status, string? search) {
 
             var todos = await _context.ToDos.ToListAsync();
 
+            var filteredTodos = todos;
+
+            if (status.HasValue) {
+                filteredTodos = filteredTodos
+                    .Where(x => x.Status == status.Value).ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(search)) {
+                filteredTodos = filteredTodos
+                    .Where(x => x.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
+                    || x.Description.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
             ToDoIndexViewModel viewModel = new ToDoIndexViewModel() {
-                ToDos = status.HasValue
-                ? todos.Where(x => x.Status == status.Value).ToList()
-                : todos,
+                ToDos = filteredTodos,
                 TotalCount = todos.Count,
                 PendingCount = todos.Count(x => x.Status == ToDoStatus.Pending),
                 InProgressCount = todos.Count(x => x.Status == ToDoStatus.InProgress),
-                CompletedCount = todos.Count(x => x.Status == ToDoStatus.Completed)
+                CompletedCount = todos.Count(x => x.Status == ToDoStatus.Completed),
+                Search = search,
+                SelectedStatus = status,
             };
 
             return View(viewModel);
@@ -62,6 +77,7 @@ namespace ToDoApp.Controllers {
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
         public async Task<IActionResult> Delete(int id) {
             var todo = await _context.ToDos.FirstOrDefaultAsync(x => x.Id == id);
             if (todo == null) {

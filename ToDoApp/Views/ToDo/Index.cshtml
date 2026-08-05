@@ -8,41 +8,50 @@
 
 <h2 class="mb-4 text-center">Tasks</h2>
 
-<div class="mb-3 d-flex gap-2">    
+<div class="mb-3 d-flex gap-2">
 
-    <a asp-action="Index" class="btn btn-outline-dark">
+    <a asp-action="Index"
+       asp-route-search="@Model.Search"
+       class="btn @(Model.SelectedStatus == null ? "btn-dark" : "btn-outline-dark")">
         All
     </a>
 
     <a asp-action="Index"
        asp-route-status="Pending"
-       class="btn btn-outline-warning">
+       asp-route-search="@Model.Search"
+       class="btn @(Model.SelectedStatus == ToDoStatus.Pending ? "btn-warning" : "btn-outline-warning")">
         Pending
     </a>
 
     <a asp-action="Index"
        asp-route-status="InProgress"
-       class="btn btn-outline-primary">
+       asp-route-search="@Model.Search"
+       class="btn @(Model.SelectedStatus == ToDoStatus.InProgress ? "btn-primary" : "btn-outline-primary")">
         In Progress
     </a>
 
     <a asp-action="Index"
        asp-route-status="Completed"
-       class="btn btn-outline-success">
+       asp-route-search="@Model.Search"
+       class="btn @(Model.SelectedStatus == ToDoStatus.Completed ? "btn-success" : "btn-outline-success")">
         Completed
     </a>
 
 </div>
 
-<form method="get" class="row g-2 mb-3">
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+
+    <input type="hidden"
+           name="status"
+           value="@Model.SelectedStatus" />
 
     <div class="col-md-4">
 
         <input type="text"
                name="search"
-               value=""
+               value="@Model.Search"
                class="form-control"
-               placeholder="Search by title and description..." />
+               placeholder="Search by title or description..." />
 
     </div>
 
@@ -56,7 +65,7 @@
 
     <div class="col-auto">
 
-        <a asp-action="Index" class="btn btn-secondary">
+        <a asp-action="Index" asp-route-status = "@Model.SelectedStatus" class="btn btn-secondary">
             Clear
         </a>
 

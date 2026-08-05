@@ -9,6 +9,32 @@
 
 <h2 class="mb-4 text-center">Tasks</h2>
 
+<div class="mb-3 d-flex gap-2">
+
+    <a asp-action="Index" class="btn btn-outline-dark">
+        All
+    </a>
+
+    <a asp-action="Index"
+       asp-route-status="Pending"
+       class="btn btn-outline-warning">
+        Pending
+    </a>
+
+    <a asp-action="Index"
+       asp-route-status="InProgress"
+       class="btn btn-outline-primary">
+        In Progress
+    </a>
+
+    <a asp-action="Index"
+       asp-route-status="Completed"
+       class="btn btn-outline-success">
+        Completed
+    </a>
+
+</div>
+
 <table class="table table-striped table-hover align-middle">
     <thead class="table-dark">
         <tr>

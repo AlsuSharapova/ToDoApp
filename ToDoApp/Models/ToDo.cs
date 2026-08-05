@@ -21,6 +21,6 @@ namespace ToDoApp.Models {
         public DateTime CreatedAt { get; set; }
 
         [Required(ErrorMessage = "Deadline is required")]
-        public DateTime? Deadline { get; set; } 
+        public DateTime Deadline { get; set; } 
     }
 }

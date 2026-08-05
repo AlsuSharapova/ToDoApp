@@ -62,6 +62,12 @@ namespace ToDoApp.Controllers {
 
         [HttpPost]
         public async Task<IActionResult> Edit(ToDo todo) {
+
+            if (todo.Deadline <= DateTime.Now) {
+                ModelState.AddModelError(nameof(todo.Deadline),
+                    "Deadline must be later than the current date and time.");
+            }
+
             if (!ModelState.IsValid) {
                 return View(todo);
             }

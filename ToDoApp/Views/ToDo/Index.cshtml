@@ -80,7 +80,10 @@
             <th>Title</th>
             <th>Description</th>
             <th>Status</th>
-            <th style="width:120px;">Actions</th>
+            <th>Priority</th>
+            <th>Deadline</th>
+            <th>Created Date</th>
+            <th style="width:160px;">Actions</th>
         </tr>
     </thead>
 
@@ -93,27 +96,38 @@
                     <td>@todo.Title</td>
                     <td>@todo.Description</td>
                     <td>@todo.Status</td>
+                    <td>@todo.Priority</td>
+                    <td>@todo.Deadline.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@todo.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
                     <td>
-                        <a asp-action="Edit" asp-route-id="@todo.Id" class="btn btn-warning btn-sm">
+                        <a asp-action="Edit"
+                           asp-route-id="@todo.Id"
+                           class="btn btn-warning btn-sm">
                             Edit
                         </a>
 
-                        <form asp-action="Delete" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="@todo.Id" />
+                        <form asp-action="Delete"
+                              method="post"
+                              class="d-inline">
+                            <input type="hidden"
+                                   name="id"
+                                   value="@todo.Id" />
 
-                            <button type="submit" class="btn btn-danger btn-sm">
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
                                 Delete
                             </button>
                         </form>
                     </td>
                 </tr>
+
                 @* Increment row number *@
                 number++;
             }
         }
         else {
             <tr>
-                <td colspan="5" class="text-center text-muted">
+                <td colspan="8" class="text-center text-muted">
                     No tasks found.
                 </td>
             </tr>

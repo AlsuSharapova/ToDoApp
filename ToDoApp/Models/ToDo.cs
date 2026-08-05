@@ -18,8 +18,9 @@ namespace ToDoApp.Models {
         public ToDoStatus Status { get; set; } = ToDoStatus.Pending;
 
         public ToDoPriority Priority { get; set; } = ToDoPriority.Medium;
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime CreatedAt { get; set; }
 
+        [Required(ErrorMessage = "Deadline is required")]
         public DateTime? Deadline { get; set; } 
     }
 }

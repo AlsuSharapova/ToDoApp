@@ -67,6 +67,7 @@ namespace ToDoApp.Controllers {
             }
 
             if (todo.Id == 0) {
+                todo.CreatedAt = DateTime.Now;
                 _context.ToDos.Add(todo);
             }
             else {

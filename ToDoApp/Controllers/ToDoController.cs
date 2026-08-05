@@ -14,11 +14,14 @@ namespace ToDoApp.Controllers {
             _context = context;
         }
 
-        public async Task<IActionResult> Index() {
+        public async Task<IActionResult> Index(ToDoStatus? status) {
 
             var todos = await _context.ToDos.ToListAsync();
+
             ToDoIndexViewModel viewModel = new ToDoIndexViewModel() {
-                ToDos = todos,
+                ToDos = status.HasValue
+                ? todos.Where(x => x.Status == status.Value).ToList()
+                : todos,
                 TotalCount = todos.Count,
                 PendingCount = todos.Count(x => x.Status == ToDoStatus.Pending),
                 InProgressCount = todos.Count(x => x.Status == ToDoStatus.InProgress),

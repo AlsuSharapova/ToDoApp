@@ -16,6 +16,9 @@ namespace ToDoApp.ViewModels {
         public string? Search { get; set; }
 
         public ToDoStatus? SelectedStatus { get; set; }
+        public string? SortBy { get; set; }
+
+        public bool Ascending { get; set; }
 
     }
 }

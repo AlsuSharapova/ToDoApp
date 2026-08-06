@@ -16,22 +16,59 @@ namespace ToDoApp.Controllers {
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(ToDoStatus? status, string? search) {
+        public async Task<IActionResult> Index(ToDoStatus? status, string? search,
+            string? sortBy, bool ascending = true) {
 
             var todos = await _context.ToDos.ToListAsync();
 
             var filteredTodos = todos;
 
+            
             if (status.HasValue) {
                 filteredTodos = filteredTodos
                     .Where(x => x.Status == status.Value).ToList();
             }
-
+            
             if (!string.IsNullOrWhiteSpace(search)) {
                 filteredTodos = filteredTodos
                     .Where(x => x.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
                     || x.Description.Contains(search, StringComparison.OrdinalIgnoreCase))
                     .ToList();
+            }
+
+            switch (sortBy) {
+                case nameof(ToDo.Title):
+                    filteredTodos = ascending
+                        ? filteredTodos.OrderBy(x => x.Title).ToList()
+                        : filteredTodos.OrderByDescending(x => x.Title).ToList();
+                    break;
+                case nameof(ToDo.Description):
+                    filteredTodos = ascending
+                        ? filteredTodos.OrderBy(x => x.Description).ToList()
+                        : filteredTodos.OrderByDescending(x => x.Description).ToList();
+                    break;
+                case nameof(ToDo.Status):
+                    filteredTodos = ascending
+                        ? filteredTodos.OrderBy(x => x.Status).ToList()
+                        : filteredTodos.OrderByDescending(x => x.Status).ToList();
+                    break;
+                case nameof(ToDo.Priority):
+                    filteredTodos = ascending
+                        ? filteredTodos.OrderBy(x => x.Priority).ToList()
+                        : filteredTodos.OrderByDescending(x => x.Priority).ToList();
+                    break;
+                case nameof(ToDo.Deadline):
+                    filteredTodos = ascending
+                        ? filteredTodos.OrderBy(x => x.Deadline).ToList()
+                        : filteredTodos.OrderByDescending(x => x.Deadline).ToList();
+                    break;
+                case nameof(ToDo.CreatedAt):
+                    filteredTodos = ascending
+                        ? filteredTodos.OrderBy(x => x.CreatedAt).ToList()
+                        : filteredTodos.OrderByDescending(x => x.CreatedAt).ToList();
+                    break;
+                default:
+                    break;
             }
 
             ToDoIndexViewModel viewModel = new ToDoIndexViewModel() {
@@ -42,6 +79,8 @@ namespace ToDoApp.Controllers {
                 CompletedCount = todos.Count(x => x.Status == ToDoStatus.Completed),
                 Search = search,
                 SelectedStatus = status,
+                SortBy = sortBy,
+                Ascending = ascending
             };
 
             return View(viewModel);

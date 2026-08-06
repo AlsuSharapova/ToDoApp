@@ -77,12 +77,73 @@
     <thead class="table-dark">
         <tr>
             <th>№</th>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Status</th>
-            <th>Priority</th>
-            <th>Deadline</th>
-            <th>Created Date</th>
+
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortBy="@nameof(ToDo.Title)"
+                   asp-route-ascending="@(Model.SortBy == nameof(ToDo.Title) ? !Model.Ascending : true)"
+                   asp-route-status="@Model.SelectedStatus"
+                   asp-route-search="@Model.Search"
+                   class="text-white text-decoration-none">
+                    Title
+                </a>
+            </th>
+
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortBy="@nameof(ToDo.Description)"
+                   asp-route-ascending="@(Model.SortBy == nameof(ToDo.Description) ? !Model.Ascending : true)"
+                   asp-route-status="@Model.SelectedStatus"
+                   asp-route-search="@Model.Search"
+                   class="text-white text-decoration-none">
+                    Description
+                </a>
+            </th>
+
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortBy="@nameof(ToDo.Status)"
+                   asp-route-ascending="@(Model.SortBy == nameof(ToDo.Status) ? !Model.Ascending : true)"
+                   asp-route-status="@Model.SelectedStatus"
+                   asp-route-search="@Model.Search"
+                   class="text-white text-decoration-none">
+                    Status
+                </a>
+            </th>
+
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortBy="@nameof(ToDo.Priority)"
+                   asp-route-ascending="@(Model.SortBy == nameof(ToDo.Priority) ? !Model.Ascending : true)"
+                   asp-route-status="@Model.SelectedStatus"
+                   asp-route-search="@Model.Search"
+                   class="text-white text-decoration-none">
+                    Priority
+                </a>
+            </th>
+
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortBy="@nameof(ToDo.Deadline)"
+                   asp-route-ascending="@(Model.SortBy == nameof(ToDo.Deadline) ? !Model.Ascending : true)"
+                   asp-route-status="@Model.SelectedStatus"
+                   asp-route-search="@Model.Search"
+                   class="text-white text-decoration-none">
+                    Deadline
+                </a>
+            </th>
+
+            <th>
+                <a asp-action="Index"
+                   asp-route-sortBy="@nameof(ToDo.CreatedAt)"
+                   asp-route-ascending="@(Model.SortBy == nameof(ToDo.CreatedAt) ? !Model.Ascending : true)"
+                   asp-route-status="@Model.SelectedStatus"
+                   asp-route-search="@Model.Search"
+                   class="text-white text-decoration-none">
+                    Created Date
+                </a>
+            </th>
+
             <th style="width:160px;">Actions</th>
         </tr>
     </thead>

@@ -167,20 +167,80 @@
                             Edit
                         </a>
 
-                        <form asp-action="Delete"
-                              method="post"
-                              class="d-inline">
-                            <input type="hidden"
-                                   name="id"
-                                   value="@todo.Id" />
-
-                            <button type="submit"
-                                    class="btn btn-danger btn-sm">
-                                Delete
-                            </button>
-                        </form>
+                        <button type="button"
+                                class="btn btn-danger btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteModal-@todo.Id">
+                            Delete
+                        </button>
                     </td>
                 </tr>
+                <div class="modal fade"
+                     id="deleteModal-@todo.Id"
+                     tabindex="-1"
+                     aria-labelledby="deleteModalLabel-@todo.Id"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+                                <h5 class="modal-title"
+                                    id="deleteModalLabel-@todo.Id">
+                                    Delete Task
+                                </h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal">
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+                                Are you sure you want to delete
+                                <strong>@todo.Title</strong>?
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <form asp-action="Delete" method="post">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@todo.Id" />
+                                    <input type="hidden" name="status" value="@Model.SelectedStatus" />
+
+                                    <input type="hidden" name="search" value="@Model.Search" />
+
+                                    <input type="hidden" name="sortBy" value="@Model.SortBy" />
+
+                                    <input type="hidden"
+                                           name="ascending"
+                                           value="@(Model.Ascending ? "true" : "false")" />
+
+                                    <input type="hidden" name="page" value="@Model.CurrentPage" />
+
+                                    <button type="submit"
+                                            class="btn btn-danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
 
                 @* Increment row number *@
                 number++;

@@ -141,14 +141,29 @@ namespace ToDoApp.Controllers {
         }
 
         [HttpPost]
-        public async Task<IActionResult> Delete(int id) {
+        public async Task<IActionResult> Delete(
+    int id,
+    ToDoStatus? status,
+    string? search,
+    string? sortBy,
+    bool ascending = true,
+    int page = 1) {
             var todo = await _context.ToDos.FirstOrDefaultAsync(x => x.Id == id);
+
             if (todo == null) {
                 return NotFound();
             }
+
             _context.ToDos.Remove(todo);
             await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+
+            return RedirectToAction(nameof(Index), new {
+                status,
+                search,
+                sortBy,
+                ascending,
+                page
+            });
         }
 
         [HttpPost]

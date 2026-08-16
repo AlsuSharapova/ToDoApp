@@ -17,7 +17,7 @@ namespace ToDoApp.Controllers {
 
         [HttpGet]
         public async Task<IActionResult> Index(ToDoStatus? status, string? search,
-            string? sortBy, bool ascending = true) {
+            string? sortBy, bool ascending = true, int page = 1) {
 
             var todos = await _context.ToDos.ToListAsync();
 
@@ -71,8 +71,22 @@ namespace ToDoApp.Controllers {
                     break;
             }
 
+            const int pageSize = 5;
+
+            int totalPages = (int)Math.Ceiling((double)filteredTodos.Count / pageSize);
+
+            if (totalPages == 0) {
+                page = 1;
+            }
+            else if (page < 1) {
+                page = 1;
+            }
+            else if (page > totalPages) {
+                page = totalPages;
+            }
+
             ToDoIndexViewModel viewModel = new ToDoIndexViewModel() {
-                ToDos = filteredTodos,
+                ToDos = filteredTodos.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
                 TotalCount = todos.Count,
                 PendingCount = todos.Count(x => x.Status == ToDoStatus.Pending),
                 InProgressCount = todos.Count(x => x.Status == ToDoStatus.InProgress),
@@ -80,7 +94,9 @@ namespace ToDoApp.Controllers {
                 Search = search,
                 SelectedStatus = status,
                 SortBy = sortBy,
-                Ascending = ascending
+                Ascending = ascending,
+                CurrentPage = page,
+                TotalPages = totalPages
             };
 
             return View(viewModel);

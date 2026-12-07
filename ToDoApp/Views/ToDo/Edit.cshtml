@@ -1,20 +1,20 @@
 ﻿@model ToDo
 
 @{
-    ViewData["Title"] = Model.Id == 0 ? "Create Task" : "Edit Task";
+    string title = Model.Id == 0 ? "Create Task" : "Edit Task";
+    ViewData["Title"] = title;
 }
 
-<h2 class="text-center mb-4">
-    @(Model.Id == 0 ? "Create Task" : "Edit Task")
-</h2>
+<h2 class="text-center mb-4">@title</h2>
 
 <div class="row justify-content-center">
     <div class="col-md-6">
 
         <form asp-action="Edit" method="post">
 
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
             <input asp-for="Id" type="hidden" />
-            <input asp-for="CreatedAt" type="hidden" />
 
             <div class="mb-3">
                 <label asp-for="Title" class="form-label"></label>
@@ -24,12 +24,11 @@
 
             <div class="mb-3">
                 <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description"
-                          class="form-control"
-                          rows="4"></textarea>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
-            <div class="mb-4">
+            <div class="mb-3">
                 <label asp-for="Status" class="form-label"></label>
                 <select asp-for="Status"
                         class="form-select"
@@ -49,25 +48,19 @@
                 <label asp-for="Deadline" class="form-label"></label>
                 <input asp-for="Deadline"
                        type="datetime-local"
+                       value="@Model.Deadline.ToString("yyyy-MM-ddTHH:mm")"
                        class="form-control" />
                 <span asp-validation-for="Deadline" class="text-danger"></span>
             </div>
 
-
-            <button type="submit" class="btn btn-success">
-                Save
-            </button>
-
-            <a asp-action="Index" class="btn btn-secondary">
-                Cancel
-            </a>
+            <button type="submit" class="btn btn-success">Save</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
 
         </form>
 
     </div>
 </div>
 
-@section Scripts
-{
+@section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

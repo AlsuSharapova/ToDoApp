@@ -15,65 +15,50 @@ namespace ToDoApp.Controllers {
             _context = context;
         }
 
+
         [HttpGet]
         public async Task<IActionResult> Index(ToDoStatus? status, string? search,
-            string? sortBy, bool ascending = true, int page = 1) {
+        string? sortBy, bool ascending = true, int page = 1) {
 
-            var todos = await _context.ToDos.ToListAsync();
+            IQueryable<ToDo> query = _context.ToDos;
 
-            var filteredTodos = todos;
-
-            
             if (status.HasValue) {
-                filteredTodos = filteredTodos
-                    .Where(x => x.Status == status.Value).ToList();
+                query = query.Where(x => x.Status == status.Value);
             }
-            
+
             if (!string.IsNullOrWhiteSpace(search)) {
-                filteredTodos = filteredTodos
-                    .Where(x => x.Title.Contains(search, StringComparison.OrdinalIgnoreCase)
-                    || x.Description.Contains(search, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                query = query.Where(x => x.Title.Contains(search)
+                                      || x.Description.Contains(search));
             }
 
             switch (sortBy) {
                 case nameof(ToDo.Title):
-                    filteredTodos = ascending
-                        ? filteredTodos.OrderBy(x => x.Title).ToList()
-                        : filteredTodos.OrderByDescending(x => x.Title).ToList();
+                    query = ascending ? query.OrderBy(x => x.Title) : query.OrderByDescending(x => x.Title);
                     break;
                 case nameof(ToDo.Description):
-                    filteredTodos = ascending
-                        ? filteredTodos.OrderBy(x => x.Description).ToList()
-                        : filteredTodos.OrderByDescending(x => x.Description).ToList();
+                    query = ascending ? query.OrderBy(x => x.Description) : query.OrderByDescending(x => x.Description);
                     break;
                 case nameof(ToDo.Status):
-                    filteredTodos = ascending
-                        ? filteredTodos.OrderBy(x => x.Status).ToList()
-                        : filteredTodos.OrderByDescending(x => x.Status).ToList();
+                    query = ascending ? query.OrderBy(x => x.Status) : query.OrderByDescending(x => x.Status);
                     break;
                 case nameof(ToDo.Priority):
-                    filteredTodos = ascending
-                        ? filteredTodos.OrderBy(x => x.Priority).ToList()
-                        : filteredTodos.OrderByDescending(x => x.Priority).ToList();
+                    query = ascending ? query.OrderBy(x => x.Priority) : query.OrderByDescending(x => x.Priority);
                     break;
                 case nameof(ToDo.Deadline):
-                    filteredTodos = ascending
-                        ? filteredTodos.OrderBy(x => x.Deadline).ToList()
-                        : filteredTodos.OrderByDescending(x => x.Deadline).ToList();
+                    query = ascending ? query.OrderBy(x => x.Deadline) : query.OrderByDescending(x => x.Deadline);
                     break;
                 case nameof(ToDo.CreatedAt):
-                    filteredTodos = ascending
-                        ? filteredTodos.OrderBy(x => x.CreatedAt).ToList()
-                        : filteredTodos.OrderByDescending(x => x.CreatedAt).ToList();
+                    query = ascending ? query.OrderBy(x => x.CreatedAt) : query.OrderByDescending(x => x.CreatedAt);
                     break;
                 default:
+                    query = query.OrderBy(x => x.Id); // чтобы порядок на страницах был стабильным
                     break;
             }
 
-            const int pageSize = 5;
+            const int pageSize = 10;
 
-            int totalPages = (int)Math.Ceiling((double)filteredTodos.Count / pageSize);
+            int filteredCount = await query.CountAsync();
+            int totalPages = (int)Math.Ceiling((double)filteredCount / pageSize);
 
             if (totalPages == 0) {
                 page = 1;
@@ -85,18 +70,24 @@ namespace ToDoApp.Controllers {
                 page = totalPages;
             }
 
+            var pageTodos = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
             ToDoIndexViewModel viewModel = new ToDoIndexViewModel() {
-                ToDos = filteredTodos.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
-                TotalCount = todos.Count,
-                PendingCount = todos.Count(x => x.Status == ToDoStatus.Pending),
-                InProgressCount = todos.Count(x => x.Status == ToDoStatus.InProgress),
-                CompletedCount = todos.Count(x => x.Status == ToDoStatus.Completed),
+                ToDos = pageTodos,
+                TotalCount = await _context.ToDos.CountAsync(),
+                PendingCount = await _context.ToDos.CountAsync(x => x.Status == ToDoStatus.Pending),
+                InProgressCount = await _context.ToDos.CountAsync(x => x.Status == ToDoStatus.InProgress),
+                CompletedCount = await _context.ToDos.CountAsync(x => x.Status == ToDoStatus.Completed),
                 Search = search,
                 SelectedStatus = status,
                 SortBy = sortBy,
                 Ascending = ascending,
                 CurrentPage = page,
-                TotalPages = totalPages
+                TotalPages = totalPages,
+                PageSize = pageSize
             };
 
             return View(viewModel);
@@ -104,36 +95,49 @@ namespace ToDoApp.Controllers {
 
         [HttpGet]
         public async Task<IActionResult> Edit(int id) {
-            ToDo? todo = id == default
-                ? new ToDo()
-                : await _context.ToDos.FirstOrDefaultAsync(x => x.Id == id);
-
-            if (todo == null) {
-                return NotFound();
+            if (id == 0) {
+                return View(new ToDo { Deadline = DateTime.Now.AddDays(1) });
             }
 
-            return View(todo);
+            var todo = await _context.ToDos.AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            return todo == null ? NotFound() : View(todo);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(ToDo todo) {
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(ToDo model) {
 
-            if (todo.Deadline <= DateTime.Now) {
-                ModelState.AddModelError(nameof(todo.Deadline),
+            ToDo? entity = null;
+
+            if (model.Id != 0) {
+                entity = await _context.ToDos.FirstOrDefaultAsync(x => x.Id == model.Id);
+                if (entity == null) {
+                    return NotFound();
+                }
+            }
+
+            bool deadlineChanged = entity == null || entity.Deadline != model.Deadline;
+            if (deadlineChanged && model.Deadline <= DateTime.Now) {
+                ModelState.AddModelError(nameof(model.Deadline),
                     "Deadline must be later than the current date and time.");
             }
 
             if (!ModelState.IsValid) {
-                return View(todo);
+                return View(model);
             }
 
-            if (todo.Id == 0) {
-                todo.CreatedAt = DateTime.Now;
-                _context.ToDos.Add(todo);
+            if (entity == null) {
+                entity = new ToDo { CreatedAt = DateTime.Now };
+                _context.ToDos.Add(entity);
             }
-            else {
-                _context.ToDos.Update(todo);
-            }
+
+            entity.Title = model.Title;
+            entity.Description = model.Description;
+            entity.Status = model.Status;
+            entity.Priority = model.Priority;
+            entity.Deadline = model.Deadline;
 
             await _context.SaveChangesAsync();
 
@@ -141,21 +145,17 @@ namespace ToDoApp.Controllers {
         }
 
         [HttpPost]
-        public async Task<IActionResult> Delete(
-    int id,
-    ToDoStatus? status,
-    string? search,
-    string? sortBy,
-    bool ascending = true,
-    int page = 1) {
-            var todo = await _context.ToDos.FirstOrDefaultAsync(x => x.Id == id);
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id, ToDoStatus? status, string? search,
+            string? sortBy, bool ascending = true, int page = 1) {
 
-            if (todo == null) {
+            int deleted = await _context.ToDos
+                .Where(x => x.Id == id)
+                .ExecuteDeleteAsync();
+
+            if (deleted == 0) {
                 return NotFound();
             }
-
-            _context.ToDos.Remove(todo);
-            await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index), new {
                 status,
@@ -167,17 +167,21 @@ namespace ToDoApp.Controllers {
         }
 
         [HttpPost]
-        public async Task<IActionResult> DeleteCompleted() {
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteCompleted(ToDoStatus? status, string? search,
+        string? sortBy, bool ascending = true, int page = 1) {
 
-            var completedTasks = await _context.ToDos
+            await _context.ToDos
                 .Where(x => x.Status == ToDoStatus.Completed)
-                .ToListAsync();
+                .ExecuteDeleteAsync();
 
-            _context.ToDos.RemoveRange(completedTasks);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
-
+            return RedirectToAction(nameof(Index), new {
+                status,
+                search,
+                sortBy,
+                ascending,
+                page
+            });
         }
     }
 }

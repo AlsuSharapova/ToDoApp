@@ -24,5 +24,7 @@ namespace ToDoApp.ViewModels {
 
         public int TotalPages { get; set; }
 
+        public int PageSize { get; set; }
+
     }
 }

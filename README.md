@@ -4,49 +4,6 @@ ToDoApp is a task management web application built with ASP.NET Core MVC. It all
 
 The application provides basic task management features, including searching, filtering, sorting, and pagination, along with an overview of task statistics.
 
-## Screenshots
-
-### Main Page
-
-<img width="1901" height="862" alt="image" src="https://github.com/user-attachments/assets/0cad7a5e-5236-4b68-ba6f-c71e7f09cdf1" />
-
-The main page displays all tasks in a table, with options to search, filter, sort, and manage tasks. The statistics panel provides an overview of all tasks and their current statuses.
-
-### Search
-
-<img width="1917" height="383" alt="image" src="https://github.com/user-attachments/assets/81e787cb-b396-422b-b2b9-695443e8cb85" />
-
-
-Users can search for tasks by title or description. The task list updates to display only matching results.
-
-### Filtering
-
-<img width="1917" height="513" alt="image" src="https://github.com/user-attachments/assets/2ce03284-0681-4060-a579-b5f31273bcb4" />
-
-
-Users can filter tasks by status: Pending, In Progress, or Completed. The application also allows users to reset all active filters.
-
-### Sorting and Pagination
-
-<img width="1897" height="865" alt="image" src="https://github.com/user-attachments/assets/a3fbaab6-cd42-4c4b-9d38-7907822ab425" />
-
-
-The task list supports sorting by title, description, creation date, deadline, status, and priority. Pagination divides the task list into pages, displaying 10 tasks per page.
-
-### Creating and Editing Tasks
-
-<img width="1917" height="837" alt="image" src="https://github.com/user-attachments/assets/7b50cd0b-cfe4-4cac-86a7-b81746ec21f6" />
-
-
-Users can create new tasks and edit existing ones by updating their title, description, status, priority, and deadline.
-
-### Deleting Tasks
-
-<img width="1917" height="865" alt="image" src="https://github.com/user-attachments/assets/991d6015-9431-4298-960e-c00b8d9fe7e8" />
-
-
-The application supports deleting individual tasks and removing all completed tasks at once. Confirmation dialogs help prevent accidental deletion.
-
 ## Features
 
 - Create, edit, and delete tasks.
@@ -68,6 +25,45 @@ The application supports deleting individual tasks and removing all completed ta
 - Microsoft SQL Server
 - Bootstrap
 
+## Screenshots
+
+### Main Page
+
+![Main Page](Screenshots/main-page.png)
+
+The main page displays all tasks in a table, with options to search, filter, sort, and manage tasks. The statistics panel provides an overview of all tasks and their current statuses.
+
+### Search
+
+![Search](Screenshots/search.png)
+
+Users can search for tasks by title or description. The task list updates to display only matching results.
+
+### Filtering
+
+![Filtering](Screenshots/filtering.png)
+
+Users can filter tasks by status: Pending, In Progress, or Completed. The application also allows users to reset all active filters.
+
+### Sorting and Pagination
+
+![Sorting and Pagination](Screenshots/sorting-pagination.png)
+
+The task list supports sorting by title, description, creation date, deadline, status, and priority. Pagination divides the task list into pages, displaying 10 tasks per page.
+
+### Creating and Editing Tasks
+
+![Editing a Task](Screenshots/edit-task.png)
+
+Users can create new tasks and edit existing ones by updating their title, description, status, priority, and deadline.
+
+### Deleting Tasks
+
+![Delete Confirmation](Screenshots/delete-confirmation.png)
+
+The application supports deleting individual tasks and removing all completed tasks at once. Confirmation dialogs help prevent accidental deletions.
+
+
 ## Getting Started
 
 ### Prerequisites
@@ -79,7 +75,7 @@ Before running the application, make sure you have:
 
 You can use Visual Studio 2022, Visual Studio Code, or another editor that supports .NET development.
 
-### Installation and Setup
+## Installation and Setup
 
 **1. Clone the repository**
 
@@ -90,7 +86,7 @@ git clone https://github.com/AlsuSharapova/ToDoApp.git
 Navigate to the project directory:
 
 ```bash
-cd ToDoApp
+cd ToDoApp/ToDoApp
 ```
 
 **2. Restore dependencies**
@@ -99,27 +95,29 @@ cd ToDoApp
 dotnet restore
 ```
 
-Required NuGet packages will be restored automatically.
+This command restores all required NuGet packages specified in the project file.
 
 **3. Configure the database connection**
 
-The application uses User Secrets to store the database connection string locally.
+The application uses SQL Server to store task data. User Secrets are used to store the database connection string locally, keeping sensitive credentials out of the repository.
 
-Initialize User Secrets:
+Choose one of the following connection string formats depending on your SQL Server authentication method.
 
-```bash
-dotnet user-secrets init
-```
-
-Add your SQL Server connection string:
+**SQL Server Authentication:**
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVER;Database=ToDoAppDb;User Id=YOUR_USERNAME;Password=YOUR_PASSWORD;TrustServerCertificate=True;"
 ```
 
-Replace `YOUR_SERVER`, `YOUR_USERNAME`, and `YOUR_PASSWORD` with your SQL Server instance name and login credentials.
+**Windows Authentication:**
 
-For example, it could be `localhost` or `localhost\SQLEXPRESS`, depending on your SQL Server configuration.
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=YOUR_SERVER;Database=ToDoAppDb;Trusted_Connection=True;TrustServerCertificate=True;"
+```
+
+Replace `YOUR_SERVER` with your SQL Server instance name. For SQL Server Authentication, also replace `YOUR_USERNAME` and `YOUR_PASSWORD` with your login credentials.
+
+For example, the server name could be `localhost` or `localhost\SQLEXPRESS`, depending on your SQL Server configuration.
 
 **4. Apply database migrations**
 
